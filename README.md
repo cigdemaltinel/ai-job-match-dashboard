@@ -19,6 +19,7 @@ https://cigdemaltinel.github.io/ai-job-match-dashboard/
 - CV ve is ilani metni karsilastirma
 - CV dosyasi yukleme icin hazir arayuz
 - CV'ye gore uygun ilanlari skorlayip listeleme
+- Demo ilanlar veya guvenli API proxy uzerinden gercek ilan baglantisi
 - Ilana tiklayinca detayli eksik beceri analizi
 - CV revizyon onerisi ve kullanici onayi
 - Basvuru mesaji hazirlama ve kopyalama
@@ -46,6 +47,51 @@ https://cigdemaltinel.github.io/ai-job-match-dashboard/
 `index.html` dosyasini tarayicida acman yeterli.
 
 Ek kurulum, backend veya API anahtari gerekmez.
+
+## Gercek Ilan API Baglantisi
+
+Frontend icinde API key tutulmaz. Gercek ilanlar icin kucuk bir backend/proxy kullanilmalidir.
+
+Arayuzde:
+
+1. `Kaynak` alanini `API proxy` sec.
+2. `API endpoint` alanina proxy adresini yaz.
+3. `Ilanlari listele` butonuna bas.
+
+Beklenen endpoint ornegi:
+
+```text
+GET https://your-domain.com/api/jobs?query=Senior%20Full%20Stack%20Developer
+```
+
+Beklenen JSON formati:
+
+```json
+{
+  "results": [
+    {
+      "id": "job-1",
+      "title": "Senior Full Stack Developer",
+      "company": "Example Company",
+      "location": "Remote",
+      "description": ".NET, React, SQL Server, CI/CD...",
+      "url": "https://example.com/apply"
+    }
+  ]
+}
+```
+
+`api-proxy-example/server.js` dosyasi Adzuna benzeri bir API icin ornek proxy gosterir. API anahtarlari ortam degiskeni olarak verilmelidir:
+
+```bash
+ADZUNA_APP_ID=your_id ADZUNA_APP_KEY=your_key node api-proxy-example/server.js
+```
+
+Sonra arayuzde endpoint olarak sunu kullan:
+
+```text
+http://localhost:8787/api/jobs
+```
 
 ## GitHub Pages Yayini
 

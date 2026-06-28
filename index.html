@@ -17,7 +17,7 @@
           <span>Statik demo</span>
           <span>Full Stack + AI</span>
           <span>GitHub Pages uyumlu</span>
-          <span>API anahtari yok</span>
+          <span>API proxy hazır</span>
         </div>
       </header>
 
@@ -52,6 +52,20 @@
             <input id="jobSearchInput" type="search" value="Senior Full Stack Developer .NET React AI" />
             <button type="button" class="small-button" id="findJobsButton">İlanları listele</button>
           </div>
+          <div class="api-row" aria-label="Ilan kaynagi ayarlari">
+            <label class="compact-field" for="jobSource">
+              Kaynak
+              <select id="jobSource">
+                <option value="demo">Demo ilanlar</option>
+                <option value="api">API proxy</option>
+              </select>
+            </label>
+            <label class="api-endpoint-field" for="apiEndpointInput">
+              API endpoint
+              <input id="apiEndpointInput" type="url" placeholder="https://your-domain.com/api/jobs" />
+            </label>
+          </div>
+          <p class="api-status" id="apiStatus">Demo ilanlar kullanılıyor. Gerçek API için güvenli bir proxy endpoint ekle.</p>
           <label for="jobInput">Seçilen ilan metni</label>
           <textarea id="jobInput" rows="13"></textarea>
         </section>

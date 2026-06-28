@@ -33,7 +33,8 @@ body {
 
 button,
 textarea,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -43,7 +44,8 @@ button {
 
 button:focus-visible,
 textarea:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--blue) 35%, transparent);
   outline-offset: 2px;
 }
@@ -183,6 +185,42 @@ textarea {
   padding: 10px 12px;
   background: #fbfcfd;
   color: var(--ink);
+}
+
+.api-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.35fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+
+.api-endpoint-field input {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #fbfcfd;
+  color: var(--ink);
+}
+
+.api-status {
+  min-height: 22px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.api-status.warning {
+  color: var(--red);
+}
+
+.api-status.success {
+  color: var(--green-strong);
 }
 
 #cvFileInput {
@@ -562,7 +600,8 @@ textarea {
   .linkedin-grid,
   .linkedin-output,
   .job-list,
-  .application-grid {
+  .application-grid,
+  .api-row {
     grid-template-columns: 1fr;
   }
 

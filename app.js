@@ -34,6 +34,9 @@ const copyApplicationButton = document.querySelector("#copyApplicationButton");
 const applyLink = document.querySelector("#applyLink");
 const applicationStatus = document.querySelector("#applicationStatus");
 const applicationLanguage = document.querySelector("#applicationLanguage");
+const jobSource = document.querySelector("#jobSource");
+const apiEndpointInput = document.querySelector("#apiEndpointInput");
+const apiStatus = document.querySelector("#apiStatus");
 
 const sampleCv = `Senior Full Stack Developer | AI destekli yazilim gelistirme
 
@@ -123,6 +126,7 @@ Artı değer:
 
 let selectedJobId = demoJobs[0].id;
 let currentAnalysis = null;
+let apiJobs = [];
 
 const skillGroups = [
   { label: ".NET / C#", aliases: [".net", "dotnet", "c#", "asp.net", "web api"] },
@@ -148,6 +152,10 @@ function normalize(text) {
 
 function hasAny(text, aliases) {
   return aliases.some((alias) => text.includes(alias.toLocaleLowerCase("tr-TR")));
+}
+
+function activeJobs() {
+  return jobSource.value === "api" && apiJobs.length ? apiJobs : demoJobs;
 }
 
 function getAnalysis(cvValue, jobValue) {
@@ -330,7 +338,7 @@ function getFilteredJobs() {
   const query = normalize(jobSearchInput.value);
   const terms = query.split(/\s+/).filter(Boolean);
 
-  return demoJobs
+  return activeJobs()
     .filter((job) => {
       const haystack = normalize(`${job.title} ${job.company} ${job.location} ${job.text}`);
       return terms.length === 0 || terms.some((term) => haystack.includes(term));
@@ -368,7 +376,7 @@ function renderJobMatches() {
 }
 
 function selectJob(jobId) {
-  const job = demoJobs.find((item) => item.id === jobId);
+  const job = activeJobs().find((item) => item.id === jobId);
   if (!job) return;
 
   selectedJobId = job.id;
@@ -380,7 +388,7 @@ function selectJob(jobId) {
 }
 
 function renderApplication(score, matched, missing) {
-  const selectedJob = demoJobs.find((job) => job.id === selectedJobId) || demoJobs[0];
+  const selectedJob = activeJobs().find((job) => job.id === selectedJobId) || activeJobs()[0] || demoJobs[0];
   const missingLabels = missing.map((skill) => skill.label);
   const matchedLabels = matched.slice(0, 7).map((skill) => skill.label).join(", ");
   const isEnglish = applicationLanguage.value === "en";
@@ -420,6 +428,82 @@ function renderApplication(score, matched, missing) {
   }
 
   applyLink.href = selectedJob.url;
+}
+
+function setApiStatus(message, type = "") {
+  apiStatus.textContent = message;
+  apiStatus.className = `api-status${type ? ` ${type}` : ""}`;
+}
+
+function normalizeApiJob(item, index) {
+  const title = item.title || item.position || item.role || "Untitled job";
+  const company = item.company?.display_name || item.company || item.organization || "Unknown company";
+  const location =
+    item.location?.display_name ||
+    item.location ||
+    item.city ||
+    item.country ||
+    "Remote / Not specified";
+  const description = item.description || item.text || item.summary || "";
+  const url = item.redirect_url || item.url || item.applyUrl || "#";
+
+  return {
+    id: `api-${item.id || index}`,
+    title,
+    company,
+    location,
+    url,
+    text: `${title}\n\nCompany: ${company}\nLocation: ${location}\n\n${description}`,
+  };
+}
+
+async function fetchApiJobs() {
+  const endpoint = apiEndpointInput.value.trim();
+
+  if (jobSource.value !== "api") {
+    apiJobs = [];
+    selectedJobId = demoJobs[0].id;
+    selectJob(selectedJobId);
+    setApiStatus("Demo ilanlar kullanılıyor. Gerçek API için güvenli bir proxy endpoint ekle.");
+    return;
+  }
+
+  if (!endpoint) {
+    apiJobs = [];
+    renderJobMatches();
+    setApiStatus("API proxy seçildi ama endpoint girilmedi. Örnek: https://your-domain.com/api/jobs", "warning");
+    return;
+  }
+
+  try {
+    setApiStatus("API'den ilanlar alınıyor...");
+    const url = new URL(endpoint);
+    url.searchParams.set("query", jobSearchInput.value.trim());
+    url.searchParams.set("profile", "full-stack-ai");
+
+    const response = await fetch(url.toString());
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+    const rawJobs = Array.isArray(data) ? data : data.results || data.jobs || [];
+    apiJobs = rawJobs.map(normalizeApiJob).filter((job) => job.text.trim().length > 0);
+
+    if (!apiJobs.length) {
+      setApiStatus("API yanıt verdi ama uygun ilan bulunamadı. Demo ilanlarla devam edebilirsin.", "warning");
+      renderJobMatches();
+      return;
+    }
+
+    selectedJobId = apiJobs[0].id;
+    jobInput.value = apiJobs[0].text;
+    approveCvChange.checked = false;
+    setApiStatus(`${apiJobs.length} gerçek ilan API'den alındı.`, "success");
+    analyze();
+  } catch (error) {
+    apiJobs = [];
+    renderJobMatches();
+    setApiStatus(`API bağlantısı başarısız: ${error.message}. Endpoint/CORS/proxy ayarını kontrol et.`, "warning");
+  }
 }
 
 async function copyLinkedInText() {
@@ -511,8 +595,17 @@ linkedInInput.addEventListener("input", analyze);
 githubInput.addEventListener("input", analyze);
 copyLinkedInButton.addEventListener("click", copyLinkedInText);
 cvFileInput.addEventListener("change", handleCvUpload);
-findJobsButton.addEventListener("click", renderJobMatches);
+findJobsButton.addEventListener("click", () => {
+  if (jobSource.value === "api") {
+    fetchApiJobs();
+    return;
+  }
+  renderJobMatches();
+  setApiStatus("Demo ilanlar yeniden listelendi.");
+});
 jobSearchInput.addEventListener("input", renderJobMatches);
+jobSource.addEventListener("change", fetchApiJobs);
+apiEndpointInput.addEventListener("change", fetchApiJobs);
 applyRevisionButton.addEventListener("click", applyCvRevision);
 copyApplicationButton.addEventListener("click", copyApplicationText);
 approveCvChange.addEventListener("change", () => {

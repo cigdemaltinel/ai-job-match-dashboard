@@ -10,6 +10,10 @@ GitHub Pages yayini acildiktan sonra:
 
 https://cigdemaltinel.github.io/ai-job-match-dashboard/
 
+## Ekran Onizlemesi
+
+![AI Job Match Dashboard preview](screenshots/dashboard-overview.png)
+
 ## Ozellikler
 
 - CV ve is ilani metni karsilastirma

@@ -4,6 +4,12 @@ Full-stack adaylar icin CV ile is ilanini karsilastiran, beceri eslesmesi ve eks
 
 Bu proje, senior full-stack adaylarin basvuru oncesinde CV anlatimini hedef ilana gore iyilestirmesine yardimci olmak icin tasarlandi. .NET, React, SQL ve performans deneyimini AI-assisted development, prompt engineering ve agent workflow pratikleriyle birlikte konumlandirir. API anahtari gerektirmez; tum analiz tarayici icinde basit kural tabanli mantikla calisir.
 
+## Canli Demo
+
+GitHub Pages yayini acildiktan sonra:
+
+https://cigdemaltinel.github.io/ai-job-match-dashboard/
+
 ## Ozellikler
 
 - CV ve is ilani metni karsilastirma
@@ -36,6 +42,14 @@ Bu proje, senior full-stack adaylarin basvuru oncesinde CV anlatimini hedef ilan
 `index.html` dosyasini tarayicida acman yeterli.
 
 Ek kurulum, backend veya API anahtari gerekmez.
+
+## GitHub Pages Yayini
+
+1. GitHub reposunda `Settings` sekmesine gir.
+2. Sol menuden `Pages` bolumunu ac.
+3. `Build and deployment` altinda `Deploy from a branch` sec.
+4. Branch olarak `main`, klasor olarak `/root` sec.
+5. Kaydettikten sonra yayinin hazirlanmasi icin kisa bir sure bekle.
 
 ## CV Icin Kisa Aciklama
 

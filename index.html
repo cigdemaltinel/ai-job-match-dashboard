@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Job Match Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">AI Job Match Dashboard</p>
+          <h1>CV ile iş ilanı uyumunu analiz et.</h1>
+        </div>
+        <div class="status-strip" aria-label="Proje ozeti">
+          <span>Statik demo</span>
+          <span>Full Stack + AI</span>
+          <span>GitHub Pages uyumlu</span>
+          <span>API anahtari yok</span>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="CV ve is ilani analiz alani">
+        <section class="input-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Kaynak</p>
+              <h2>CV özeti</h2>
+            </div>
+            <button type="button" class="small-button" id="loadCvButton">Örnek CV</button>
+          </div>
+          <label for="cvInput">Aday profili</label>
+          <div class="upload-row">
+            <label class="file-picker" for="cvFileInput">CV dosyası seç</label>
+            <input id="cvFileInput" type="file" accept=".txt,.md,.pdf" />
+            <span id="uploadStatus">PDF için metni alana yapıştırabilir veya TXT yükleyebilirsin.</span>
+          </div>
+          <textarea id="cvInput" rows="13"></textarea>
+        </section>
+
+        <section class="input-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Hedef</p>
+              <h2>İş ilanı</h2>
+            </div>
+            <button type="button" class="small-button" id="loadJobButton">Örnek ilan</button>
+          </div>
+          <label for="jobSearchInput">İlan arama</label>
+          <div class="search-row">
+            <input id="jobSearchInput" type="search" value="Senior Full Stack Developer .NET React AI" />
+            <button type="button" class="small-button" id="findJobsButton">İlanları listele</button>
+          </div>
+          <label for="jobInput">Seçilen ilan metni</label>
+          <textarea id="jobInput" rows="13"></textarea>
+        </section>
+      </section>
+
+      <section class="jobs-panel" aria-label="Uygun ilanlar">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Uygun ilanlar</p>
+            <h2>CV'ne en yakın ilanlar</h2>
+          </div>
+          <span id="jobCount" class="count-pill">0 ilan</span>
+        </div>
+        <div class="job-list" id="jobList"></div>
+      </section>
+
+      <section class="score-band" aria-label="Uyum skoru">
+        <div class="score-card">
+          <div class="score-ring">
+            <strong id="matchScore">0</strong>
+            <span>%</span>
+          </div>
+          <div>
+            <p class="eyebrow">Genel uyum</p>
+            <h2 id="scoreTitle">Analiz bekleniyor</h2>
+            <p id="scoreSummary">CV ve iş ilanı metinleri girildiğinde güçlü alanlar ve eksikler burada görünür.</p>
+          </div>
+        </div>
+
+        <div class="focus-card">
+          <p class="eyebrow">Başvuru stratejisi</p>
+          <h2 id="strategyTitle">Net hedef seç</h2>
+          <p id="strategyText">Backend, full-stack, React veya kurumsal ürün geliştirme odağına göre CV anlatımını keskinleştir.</p>
+        </div>
+      </section>
+
+      <section class="linkedin-panel" aria-label="LinkedIn hazirlik alani">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">LinkedIn bağlantısı</p>
+            <h2>Profiline ekleyebileceğin metni hazırla</h2>
+          </div>
+          <div class="linkedin-actions">
+            <button type="button" class="small-button" id="copyLinkedInButton">Metni kopyala</button>
+            <a class="small-link" id="openLinkedInLink" href="https://www.linkedin.com/in/cigdemaltinel" target="_blank" rel="noreferrer">Profili aç</a>
+          </div>
+        </div>
+
+        <div class="linkedin-grid">
+          <label class="profile-field" for="linkedInInput">
+            LinkedIn profil adresi
+            <input id="linkedInInput" type="url" value="https://www.linkedin.com/in/cigdemaltinel" />
+          </label>
+          <label class="profile-field" for="githubInput">
+            GitHub proje adresi
+            <input id="githubInput" type="url" value="https://github.com/cigdemaltinel/ai-job-match-dashboard" />
+          </label>
+        </div>
+
+        <div class="linkedin-output">
+          <article>
+            <h3>About önerisi</h3>
+            <p id="linkedInAbout"></p>
+          </article>
+          <article>
+            <h3>Featured proje açıklaması</h3>
+            <p id="linkedInFeatured"></p>
+          </article>
+          <article>
+            <h3>Paylaşım metni</h3>
+            <p id="linkedInPost"></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="insight-grid" aria-label="Analiz sonuclari">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Güçlü eşleşmeler</p>
+              <h2>CV'de öne çıkanlar</h2>
+            </div>
+          </div>
+          <div class="chip-list" id="matchedSkills"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Eksik sinyaller</p>
+              <h2>İlanda olup CV'de zayıf kalanlar</h2>
+            </div>
+          </div>
+          <ul class="task-list" id="gapList"></ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AI önerisi</p>
+              <h2>GitHub projesi fikri</h2>
+            </div>
+          </div>
+          <div class="project-card" id="projectIdea"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Hazırlık</p>
+              <h2>Mülakat soruları</h2>
+            </div>
+          </div>
+          <ul class="task-list" id="questionList"></ul>
+        </article>
+      </section>
+
+      <section class="plan-panel" aria-label="Aksiyon plani">
+        <div>
+          <p class="eyebrow">7 günlük plan</p>
+          <h2>Başvurudan önce yapılacaklar</h2>
+        </div>
+        <ol id="actionPlan"></ol>
+      </section>
+
+      <section class="application-panel" aria-label="CV revizyonu ve basvuru">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Başvuru akışı</p>
+            <h2>CV revizyonunu onayla ve başvuruyu hazırla</h2>
+          </div>
+          <div class="application-toolbar">
+            <label class="compact-field" for="applicationLanguage">
+              Dil
+              <select id="applicationLanguage">
+                <option value="tr">Türkçe</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <span id="applicationStatus" class="count-pill">Onay bekliyor</span>
+          </div>
+        </div>
+
+        <div class="application-grid">
+          <article>
+            <h3>Önerilen CV özeti</h3>
+            <textarea id="revisedCvOutput" rows="11"></textarea>
+          </article>
+
+          <article>
+            <h3>Başvuru mesajı</h3>
+            <textarea id="applicationMessage" rows="11"></textarea>
+          </article>
+        </div>
+
+        <div class="approval-row">
+          <label class="approval-check">
+            <input type="checkbox" id="approveCvChange" />
+            CV revizyonunu kontrol ettim ve bu ilan için kullanmayı onaylıyorum.
+          </label>
+          <div class="application-actions">
+            <button type="button" class="small-button" id="applyRevisionButton">CV'ye uygula</button>
+            <button type="button" class="small-button" id="copyApplicationButton">Başvuru metnini kopyala</button>
+            <a class="small-link" id="applyLink" href="#" target="_blank" rel="noreferrer">Başvuru sayfası</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
